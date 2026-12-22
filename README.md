@@ -12,3 +12,6 @@ The output is structured JSON. Use only on systems you own or have permission to
 
 ## Design
 The audit accepts an injectable fetch client for repeatable offline tests, uses bounded request timeouts and retains uncertain endpoint results as unknown.
+
+## URL handling
+Supply a canonical HTTP(S) installation URL without query parameters or fragments. Subdirectory installations are normalized so endpoint checks remain below the installation path. Tests use a fake fetch implementation and do not contact external services.
