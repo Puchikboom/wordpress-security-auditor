@@ -24,3 +24,14 @@ test('endpoint failure stays unknown', async()=>{
   });
   assert.equal(r.checks.find(c=>c.name==='wp-json/').status,'unknown');
 });
+
+test('canonicalizes subdirectory URLs and rejects query or fragment', async () => {
+  const visited = [];
+  const fetcher = async url => { visited.push(url.href); return new Response(null, {status: 200}); };
+  await audit('https://example.test/blog', fetcher);
+  assert.deepEqual(visited, ['https://example.test/blog/','https://example.test/blog/wp-json/','https://example.test/blog/xmlrpc.php']);
+  for (const suffix of ['?token=synthetic', '#section']) {
+    await assert.rejects(() => audit('https://example.test/blog'+suffix, fetcher), /canonical/);
+  }
+  assert.equal(visited.length, 3);
+});
