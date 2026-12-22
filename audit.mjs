@@ -7,7 +7,9 @@ const request = async (url, fetcher) => {
 export async function audit(input, fetcher = fetch) {
   const url = new URL(input);
   if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) throw new Error('Use an HTTP(S) URL without credentials.');
-  const base = new URL(url.href.endsWith('/') ? url.href : url.href + '/');
+  if (url.search || url.hash) throw new Error('Use a canonical site URL without query or fragment.');
+  const base = new URL(url.href);
+  if (!base.pathname.endsWith('/')) base.pathname += '/';
   const home = await request(base, fetcher);
   const checks = [
     { name: 'HTTPS URL', status: url.protocol === 'https:' ? 'pass' : 'review' },
